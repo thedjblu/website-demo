@@ -2101,6 +2101,25 @@
       document.body.style.overflow = '';
     }
 
+
+    // Auto-open Leave a Review modal when visiting ?review=1 or #review
+    function checkReviewLinkTrigger() {
+      const params = new URLSearchParams(window.location.search);
+      const wantsReview = params.get('review') === '1' || params.get('review') === 'true' || window.location.hash.toLowerCase() === '#review';
+      if (wantsReview && reviewModal) {
+        const reviewsSection = document.getElementById('reviews');
+        if (reviewsSection) {
+          reviewsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        setTimeout(() => {
+          openReviewModal();
+        }, 220);
+      }
+    }
+
+    checkReviewLinkTrigger();
+    window.addEventListener('hashchange', checkReviewLinkTrigger);
+
     if (openReviewModalBtn) openReviewModalBtn.addEventListener('click', openReviewModal);
     if (closeReviewModalBtn) closeReviewModalBtn.addEventListener('click', closeReviewModal);
     if (cancelReviewBtn) cancelReviewBtn.addEventListener('click', closeReviewModal);

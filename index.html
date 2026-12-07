@@ -1865,7 +1865,7 @@
     </div>
   </section>
 
-  <!-- Leave a Review Modal (FormSubmit to lilbludj@gmail.com) -->
+  <!-- Leave a Review Modal (Web3Forms to lilbludj@gmail.com) -->
   <div class="review-modal-backdrop" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
     <div class="review-modal-card">
       <div class="review-modal-head">
@@ -2065,7 +2065,7 @@
       bookingStatus.textContent = 'Form cleared.';
     });
 
-    // Leave a Review Modal + FormSubmit (silent email to lilbludj@gmail.com)
+    // Leave a Review Modal + Web3Forms (silent email to lilbludj@gmail.com)
     const reviewModal = document.getElementById('reviewModal');
     const openReviewModalBtn = document.getElementById('openReviewModalBtn');
     const closeReviewModalBtn = document.getElementById('closeReviewModalBtn');
@@ -2138,15 +2138,16 @@
         const starsStr = '★'.repeat(selectedStars) + '☆'.repeat(5 - selectedStars);
 
         try {
-          const response = await fetch('https://formsubmit.co/ajax/lilbludj@gmail.com', {
+          const response = await fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json'
             },
             body: JSON.stringify({
-              _subject: `New DJ Blu Client Review (${selectedStars}★) — ${name}`,
-              _template: 'table',
+              access_key: '1aa4e2f0-2764-43c1-84be-384637453751',
+              subject: `New DJ Blu Client Review (${selectedStars}★) — ${name}`,
+              from_name: 'DJ Blu Website Reviews',
               Name: name,
               Event_Type: eventType,
               Rating: `${selectedStars}/5 (${starsStr})`,
@@ -2155,9 +2156,9 @@
           });
 
           const data = await response.json();
-          if (response.ok && (data.success === 'true' || data.success === true)) {
+          if (response.ok && data.success) {
             reviewStatus.style.color = '#16A34A';
-            reviewStatus.textContent = 'Thank you! Your review has been sent to DJ Blu.';
+            reviewStatus.textContent = 'Thank you! Your review has been sent directly to DJ Blu.';
             reviewForm.reset();
             setStarRating(5);
             setTimeout(closeReviewModal, 2200);
@@ -2165,16 +2166,8 @@
             throw new Error(data.message || 'Submission failed');
           }
         } catch (err) {
-          const subject = encodeURIComponent(`DJ Blu Client Review (${selectedStars}★) — ${name}`);
-          const body = encodeURIComponent(`Name: ${name}
-Event Type: ${eventType}
-Rating: ${selectedStars}/5 (${starsStr})
-
-Review:
-${message}`);
-          reviewStatus.style.color = 'var(--blue)';
-          reviewStatus.textContent = 'Opening your email app to send your review...';
-          window.location.href = `mailto:lilbludj@gmail.com?subject=${subject}&body=${body}`;
+          reviewStatus.style.color = '#DC2626';
+          reviewStatus.textContent = 'Could not send right now. Please check your connection and try again.';
         } finally {
           submitReviewBtn.disabled = false;
           submitReviewBtn.textContent = 'Send Review';
